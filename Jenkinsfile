@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v18)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v19)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: single-infra (single_infra) | Mode: SingleBranch | Branch: main
 // ============================================================================
@@ -63,7 +63,7 @@ pipeline {
 
   post {
     always {
-      echo "Completed single-infra on branch main (Config v18)"
+      echo "Completed single-infra on branch main (Config v19)"
     }
   }
 }
