@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v15)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v16)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: single-infra (single_infra) | Mode: SingleBranch | Branch: main
 // ============================================================================
@@ -43,13 +43,17 @@ pipeline {
             sh 'sonar-scanner -Dsonar.projectKey=my-service-key -Dsonar.projectName="My Service" -Dsonar.sources=.'
           }
         }
+        // Step: SonarQube Quality Gate (QualityGate)
+        timeout(time: 15, unit: 'MINUTES') {
+          waitForQualityGate abortPipeline: true
+        }
       }
     }
   }
 
   post {
     always {
-      echo "Completed single-infra on branch main (Config v15)"
+      echo "Completed single-infra on branch main (Config v16)"
     }
   }
 }
