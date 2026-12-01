@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v20)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v21)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: single-infra (single_infra) | Mode: SingleBranch | Branch: main
 // ============================================================================
@@ -54,7 +54,7 @@ pipeline {
     stage('Artifact Management') {
       steps {
         // Step: Maven Deploy to Nexus (MavenDeployNexus)
-        withCredentials([usernamePassword(credentialsId: 'nexus_publish_pwd', usernameVariable: 'NEXUS_USER', passwordVariable: 'NEXUS_PASS')]) {
+        withCredentials([usernamePassword(credentialsId: 'nexus-credentials', usernameVariable: 'NEXUS_USER', passwordVariable: 'NEXUS_PASS')]) {
           sh 'mvn -s settings.xml -DaltDeploymentRepository=maven-releases::default::https://nexus.tenant-sub-b344873066-nexus.svc/repository/maven-releases/ deploy'
         }
       }
@@ -63,7 +63,7 @@ pipeline {
 
   post {
     always {
-      echo "Completed single-infra on branch main (Config v20)"
+      echo "Completed single-infra on branch main (Config v21)"
     }
   }
 }
