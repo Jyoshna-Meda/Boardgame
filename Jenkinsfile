@@ -1,7 +1,7 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v21)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v1)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
-// Pipeline: single-infra (single_infra) | Mode: SingleBranch | Branch: main
+// Pipeline: infra-one (infra_one) | Mode: SingleBranch | Branch: main
 // ============================================================================
 
 pipeline {
@@ -18,11 +18,9 @@ pipeline {
   }
 
   environment {
-    PIPELINE_NAME = "single-infra"
+    PIPELINE_NAME = "infra-one"
     PIPELINE_MODE = "SingleBranch"
     TARGET_BRANCH = "main"
-    SONARQUBE_SERVER = "sonar-server"
-    SONAR_TOKEN = credentials('sonarqube-token')
   }
 
   stages {
@@ -35,27 +33,11 @@ pipeline {
     }
 
     // Branch Stage for "main"
-    stage('Security') {
-      steps {
-        // Step: SonarQube Scan (SonarQubeScan)
-        withSonarQubeEnv('sonar-server') {
-          withEnv(["PATH+SONAR=${tool 'SonarScanner'}/bin"]) {
-            sh 'sonar-scanner -Dsonar.projectKey=my-service-key -Dsonar.projectName="My Service" -Dsonar.sources=.'
-          }
-        }
-        // Step: SonarQube Quality Gate (QualityGate)
-        timeout(time: 15, unit: 'MINUTES') {
-          waitForQualityGate abortPipeline: true
-        }
-      }
-    }
-
-    // Branch Stage for "main"
     stage('Artifact Management') {
       steps {
         // Step: Maven Deploy to Nexus (MavenDeployNexus)
         withCredentials([usernamePassword(credentialsId: 'nexus-credentials', usernameVariable: 'NEXUS_USER', passwordVariable: 'NEXUS_PASS')]) {
-          sh 'mvn -s settings.xml -DaltDeploymentRepository=maven-releases::default::https://nexus.tenant-sub-b344873066-nexus.svc/repository/maven-releases/ deploy'
+          sh 'mvn -s settings.xml -DaltDeploymentRepository=maven-releases::default::https://nexus.acme-internal.io/repository/maven-releases/ deploy'
         }
       }
     }
@@ -63,7 +45,7 @@ pipeline {
 
   post {
     always {
-      echo "Completed single-infra on branch main (Config v21)"
+      echo "Completed infra-one on branch main (Config v1)"
     }
   }
 }
