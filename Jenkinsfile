@@ -1,27 +1,11 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v2)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v20)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
-// Pipeline: boardgame (boardgame) | Mode: Multibranch | Branch: main
+// Pipeline: single-infra (single_infra) | Mode: SingleBranch | Branch: main
 // ============================================================================
 
 pipeline {
-  agent {
-    kubernetes {
-      yaml '''
-apiVersion: v1
-kind: Pod
-spec:
-  containers:
-    - name: kaniko
-      image: gcr.io/kaniko-project/executor:debug
-      command:
-        - /busybox/sh
-        - -c
-        - "mkdir -p /bin && ln -sf /busybox/sh /bin/sh && sleep 99d"
-      tty: true
-'''
-    }
-  }
+  agent any
 
   tools {
     maven 'maven3'
@@ -34,21 +18,11 @@ spec:
   }
 
   environment {
-    APP_ENV = "production"
-    IMAGE_NAME = "ci-sub-b344873066/boardgame"
-    IMAGE_TAG = "1.0"
-    HARBOR_URL = "http://10.0.1.6:30083"
-    HARBOR_CREDENTIALS = "harbor-credentials"
-    PIPELINE_NAME = "boardgame"
-    PIPELINE_MODE = "Multibranch"
+    PIPELINE_NAME = "single-infra"
+    PIPELINE_MODE = "SingleBranch"
     TARGET_BRANCH = "main"
     SONARQUBE_SERVER = "sonar-server"
     SONAR_TOKEN = credentials('sonarqube-token')
-    APP_LANGUAGE = "Java"
-    BUILD_TOOL = "Maven"
-    RUNTIME_VERSION = "21"
-    DEPLOY_ENV = "Production US-East"
-    DOCKER_IMAGE_TAG = "main-${BUILD_NUMBER}"
   }
 
   stages {
@@ -69,24 +43,19 @@ spec:
             sh 'sonar-scanner -Dsonar.projectKey=my-service-key -Dsonar.projectName="My Service" -Dsonar.sources=.'
           }
         }
+        // Step: SonarQube Quality Gate (QualityGate)
+        timeout(time: 15, unit: 'MINUTES') {
+          waitForQualityGate abortPipeline: true
+        }
       }
     }
 
     // Branch Stage for "main"
-    stage('Containerization') {
+    stage('Artifact Management') {
       steps {
-        // Step: Docker Build & Tag (DockerBuildAndTag)
-        echo 'Kaniko build configured: ci-sub-b344873066/boardgame:1.0 (dockerfile=Dockerfile, context=.) — executed in Docker Push step'
-        // Step: Docker Push (DockerPush)
-        container('kaniko') {
-          withCredentials([usernamePassword(credentialsId: 'harbor-credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-            sh '''
-              mkdir -p /kaniko/.docker
-              AUTH=$(printf '%s:%s' "$DOCKER_USER" "$DOCKER_PASS" | base64 | tr -d '\n')
-              printf '{"auths":{"%s":{"auth":"%s"}}}\n' "http://10.0.1.6:30083" "$AUTH" > /kaniko/.docker/config.json
-              /kaniko/executor --dockerfile=Dockerfile --context=. --cache=true --destination=10.0.1.6:30083/ci-sub-b344873066/boardgame:1.0 --insecure --skip-tls-verify
-            '''
-          }
+        // Step: Maven Deploy to Nexus (MavenDeployNexus)
+        withCredentials([usernamePassword(credentialsId: 'nexus_publish_pwd', usernameVariable: 'NEXUS_USER', passwordVariable: 'NEXUS_PASS')]) {
+          sh 'mvn -s settings.xml -DaltDeploymentRepository=maven-releases::default::https://nexus.tenant-sub-b344873066-nexus.svc/repository/maven-releases/ deploy'
         }
       }
     }
@@ -94,7 +63,7 @@ spec:
 
   post {
     always {
-      echo "Completed boardgame on branch main (Config v2)"
+      echo "Completed single-infra on branch main (Config v20)"
     }
   }
 }
