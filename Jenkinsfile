@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v6)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v7)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: boardgame (boardgame) | Mode: Multibranch | Branch: main
 // ============================================================================
@@ -80,7 +80,7 @@ pipeline {
 
   post {
     always {
-      echo "Completed boardgame on branch main (Config v6)"
+      echo "Completed boardgame on branch main (Config v7)"
     }
   }
 }
