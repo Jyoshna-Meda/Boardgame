@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v10)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v11)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: boardgame (boardgame) | Mode: Multibranch | Branch: main
 // ============================================================================
@@ -55,12 +55,6 @@ pipeline {
             sh 'sonar-scanner -Dsonar.projectKey=my-service-key -Dsonar.projectName="My Service" -Dsonar.sources=.'
           }
         }
-      }
-    }
-
-    // Branch Stage for "main"
-    stage('Security') {
-      steps {
         // Step: Trivy Filesystem Scan (TrivyFSScan)
         sh 'trivy fs --format table -o trivy-fs-report.html .'
       }
@@ -98,7 +92,7 @@ pipeline {
 
   post {
     always {
-      echo "Completed boardgame on branch main (Config v10)"
+      echo "Completed boardgame on branch main (Config v11)"
     }
   }
 }
