@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v4)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v5)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: boardgame (boardgame) | Mode: Multibranch | Branch: main
 // ============================================================================
@@ -17,7 +17,7 @@ spec:
       command:
         - /busybox/sh
         - -c
-        - "mkdir -p /bin && ln -sf /busybox/sh /bin/sh && sleep 99d"
+        - "mkdir -p /bin && ln -sf /busybox/* /bin/ && while true; do /busybox/sleep 3600; done"
       tty: true
 '''
     }
@@ -94,7 +94,7 @@ spec:
 
   post {
     always {
-      echo "Completed boardgame on branch main (Config v4)"
+      echo "Completed boardgame on branch main (Config v5)"
     }
   }
 }
