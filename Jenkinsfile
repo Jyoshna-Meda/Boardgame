@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v3)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v4)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: multi (multi) | Mode: Multibranch | Branch: main
 // ============================================================================
@@ -21,9 +21,9 @@ pipeline {
 
   environment {
     APP_ENV = "production"
-    IMAGE_NAME = "myapp"
+    IMAGE_NAME = "ci-sub-b344873066"
     IMAGE_TAG = "1.0"
-    HARBOR_URL = "registry.example.com"
+    HARBOR_URL = "10.0.1.6:30083"
     HARBOR_CREDENTIALS = "harbor-credentials"
     PIPELINE_NAME = "multi"
     PIPELINE_MODE = "Multibranch"
@@ -81,8 +81,8 @@ pipeline {
             sh '''
               mkdir -p /kaniko/.docker
               AUTH=$(printf '%s:%s' "$DOCKER_USER" "$DOCKER_PASS" | base64 | tr -d '\n')
-              printf '{"auths":{"%s":{"auth":"%s"}}}\n' "registry.example.com" "$AUTH" > /kaniko/.docker/config.json
-              /kaniko/executor --dockerfile=Dockerfile --context=. --cache=true --destination=registry.example.com/myapp:1.0 --insecure --skip-tls-verify
+              printf '{"auths":{"%s":{"auth":"%s"}}}\n' "10.0.1.6:30083" "$AUTH" > /kaniko/.docker/config.json
+              /kaniko/executor --dockerfile=Dockerfile --context=. --cache=true --destination=10.0.1.6:30083/ci-sub-b344873066:1.0 --insecure --skip-tls-verify
             '''
           }
         }
@@ -92,7 +92,7 @@ pipeline {
 
   post {
     always {
-      echo "Completed multi on branch main (Config v3)"
+      echo "Completed multi on branch main (Config v4)"
     }
   }
 }
