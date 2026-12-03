@@ -1,7 +1,7 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v7)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v14)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
-// Pipeline: test (test) | Mode: SingleBranch | Branch: main
+// Pipeline: boardgame (boardgame) | Mode: Multibranch | Branch: main
 // ============================================================================
 
 pipeline {
@@ -20,11 +20,17 @@ pipeline {
   }
 
   environment {
-    PIPELINE_NAME = "test"
-    PIPELINE_MODE = "SingleBranch"
+    APP_ENV = "production"
+    PIPELINE_NAME = "boardgame"
+    PIPELINE_MODE = "Multibranch"
     TARGET_BRANCH = "main"
     SONARQUBE_SERVER = "sonar-server"
     SONAR_TOKEN = credentials('sonarqube-token')
+    APP_LANGUAGE = "Java"
+    BUILD_TOOL = "Maven"
+    RUNTIME_VERSION = "21"
+    DEPLOY_ENV = "Production US-East"
+    DOCKER_IMAGE_TAG = "main-${BUILD_NUMBER}"
   }
 
   stages {
@@ -55,7 +61,7 @@ pipeline {
 
   post {
     always {
-      echo "Completed test on branch main (Config v7)"
+      echo "Completed boardgame on branch main (Config v14)"
     }
   }
 }
