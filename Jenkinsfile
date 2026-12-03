@@ -15,7 +15,7 @@ pipeline {
 
   options {
     timestamps()
-    disableConcurrentBuilds()
+    // disableConcurrentBuilds()
     timeout(time: 60, unit: 'MINUTES')
   }
 
