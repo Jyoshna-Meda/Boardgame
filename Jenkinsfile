@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v1)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v3)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: multi (multi) | Mode: Multibranch | Branch: main
 // ============================================================================
@@ -92,7 +92,7 @@ pipeline {
 
   post {
     always {
-      echo "Completed multi on branch main (Config v1)"
+      echo "Completed multi on branch main (Config v3)"
     }
   }
 }
