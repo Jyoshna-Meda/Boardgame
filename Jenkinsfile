@@ -1,7 +1,7 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v4)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v1)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
-// Pipeline: multi (multi) | Mode: Multibranch | Branch: main
+// Pipeline: qwertyuio (qwertyuio) | Mode: Multibranch | Branch: main
 // ============================================================================
 
 pipeline {
@@ -21,11 +21,11 @@ pipeline {
 
   environment {
     APP_ENV = "production"
-    IMAGE_NAME = "ci-sub-b344873066"
+    IMAGE_NAME = "myapp"
     IMAGE_TAG = "1.0"
-    HARBOR_URL = "10.0.1.6:30083"
+    HARBOR_URL = "registry.example.com"
     HARBOR_CREDENTIALS = "harbor-credentials"
-    PIPELINE_NAME = "multi"
+    PIPELINE_NAME = "qwertyuio"
     PIPELINE_MODE = "Multibranch"
     TARGET_BRANCH = "main"
     SONARQUBE_SERVER = "sonar-server"
@@ -39,14 +39,6 @@ pipeline {
 
   stages {
     // Branch Stage for "main"
-    stage('Build') {
-      steps {
-        // Step: Maven Build (MavenBuild)
-        sh 'mvn clean test package'
-      }
-    }
-
-    // Branch Stage for "main"
     stage('Security') {
       steps {
         // Step: SonarQube Scan (SonarQubeScan)
@@ -55,6 +47,12 @@ pipeline {
             sh 'sonar-scanner -Dsonar.projectKey=my-service-key -Dsonar.projectName="My Service" -Dsonar.sources=src/'
           }
         }
+        // Step: Trivy Filesystem Scan (TrivyFSScan)
+        container('trivy') {
+          sh 'trivy fs --format table -o trivy-fs-report.html .'
+          sh 'trivy fs --format json --output trivy-fs-report.json .'
+        }
+        archiveArtifacts artifacts: 'trivy-fs-report.json,trivy-fs-report.html', allowEmptyArchive: true
         // Step: SonarQube Quality Gate (QualityGate)
         timeout(time: 5, unit: 'MINUTES') {
           waitForQualityGate abortPipeline: true
@@ -75,24 +73,34 @@ pipeline {
     // Branch Stage for "main"
     stage('Containerization') {
       steps {
+        // Step: Docker Build & Tag (DockerBuildAndTag)
+        echo 'Kaniko build configured: myapp:1.0 (dockerfile=Dockerfile, context=.) — executed in Docker Push step'
         // Step: Docker Push (DockerPush)
         container('kaniko') {
           withCredentials([usernamePassword(credentialsId: 'harbor-credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
             sh '''
               mkdir -p /kaniko/.docker
               AUTH=$(printf '%s:%s' "$DOCKER_USER" "$DOCKER_PASS" | base64 | tr -d '\n')
-              printf '{"auths":{"%s":{"auth":"%s"}}}\n' "10.0.1.6:30083" "$AUTH" > /kaniko/.docker/config.json
-              /kaniko/executor --dockerfile=Dockerfile --context=. --cache=true --destination=10.0.1.6:30083/ci-sub-b344873066:1.0 --insecure --skip-tls-verify
+              printf '{"auths":{"%s":{"auth":"%s"}}}\n' "registry.example.com" "$AUTH" > /kaniko/.docker/config.json
+              /kaniko/executor --dockerfile=Dockerfile --context=. --cache=true --destination=registry.example.com/myapp:1.0 --insecure --skip-tls-verify
             '''
           }
         }
+      }
+    }
+
+    // Branch Stage for "main"
+    stage('Build') {
+      steps {
+        // Step: Maven Build (MavenBuild)
+        sh 'mvn package'
       }
     }
   }
 
   post {
     always {
-      echo "Completed multi on branch main (Config v4)"
+      echo "Completed qwertyuio on branch main (Config v1)"
     }
   }
 }
