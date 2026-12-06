@@ -41,7 +41,6 @@ pipeline {
         catchError(buildResult: null, stageResult: 'UNSTABLE') {
           emailext(
             to: 'medajyoshna28@gmail.com',
-            cc: 'medajyoshna28@gmail.com',
             subject: "could u please approve this stage - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
             mimeType: 'text/html',
             body: """
