@@ -41,7 +41,7 @@ pipeline {
         catchError(buildResult: null, stageResult: 'UNSTABLE') {
           emailext(
             to: 'medajyoshna28@gmail.com',
-            subject: "could u please approve this stage - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+            subject: "could u please approve thisstage - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
             mimeType: 'text/html',
             body: """
         <p>Pipeline <b>${env.JOB_NAME}</b> build <b>#${env.BUILD_NUMBER}</b> on branch <b>${env.BRANCH_NAME ?: env.TARGET_BRANCH}</b> requires approval.</p>
