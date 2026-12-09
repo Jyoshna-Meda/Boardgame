@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v10)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v11)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: approve (approve) | Mode: Multibranch | Branch: main
 // ============================================================================
@@ -59,7 +59,7 @@ spec:
             body: """
         <p>Pipeline <b>${env.JOB_NAME}</b> build <b>#${env.BUILD_NUMBER}</b> on branch <b>${env.BRANCH_NAME ?: env.TARGET_BRANCH}</b> requires approval.</p>
         <p>Please review upstream build &amp; security results before proceeding.</p>
-        <p><a href="${env.BUILD_URL}input/">Review and Approve / Reject</a></p>
+        <p><a href="https://filing-festival-shriek.ngrok-free.dev/approvals/review?pipeline=pipe_a1dccf2bf40643&branch=${env.BRANCH_NAME ?: env.TARGET_BRANCH ?: env.GIT_BRANCH ?: ''}&build=${env.BUILD_NUMBER}&stage=Approval&gate=approval">Review and Approve / Reject</a></p>
       """
           )
         }
@@ -67,7 +67,7 @@ spec:
           input(
             message: 'Please review upstream build & security results before proceeding.',
             ok: 'Approve',
-            submitter: 'sre-lead'
+            submitter: 'ciuser'
           )
         }
       }
@@ -86,7 +86,7 @@ spec:
 
   post {
     always {
-      echo "Completed approve on branch main (Config v10)"
+      echo "Completed approve on branch main (Config v11)"
     }
   }
 }
