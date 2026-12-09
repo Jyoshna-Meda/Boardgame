@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v18)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v19)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: approve (approve) | Mode: Multibranch | Branch: main
 // ============================================================================
@@ -86,7 +86,7 @@ spec:
 
   post {
     always {
-      echo "Completed approve on branch main (Config v18)"
+      echo "Completed approve on branch main (Config v19)"
     }
   }
 }
