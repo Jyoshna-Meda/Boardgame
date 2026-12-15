@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v3)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v5)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: java-pipeline (java_pipeline) | Mode: SingleBranch | Branch: main
 // ============================================================================
@@ -88,7 +88,7 @@ spec:
 
   post {
     always {
-      echo "Completed java-pipeline on branch main (Config v3)"
+      echo "Completed java-pipeline on branch main (Config v5)"
     }
   }
 }
