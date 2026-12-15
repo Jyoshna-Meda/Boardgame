@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v3)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v4)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: java-pipeline (java_pipeline) | Mode: SingleBranch | Branch: main
 // ============================================================================
@@ -103,13 +103,13 @@ spec:
       steps {
         // Step: Docker Push (DockerPush)
         container('kaniko') {
-          withCredentials([usernamePassword(credentialsId: 'harbor-robot-sub-726208eefc', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+          withCredentials([usernamePassword(credentialsId: '<harbor-robot-credentials>', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
             sh '''
               mkdir -p /kaniko/.docker
               trap 'rm -f /kaniko/.docker/config.json' EXIT
               AUTH=$(printf '%s:%s' "$DOCKER_USER" "$DOCKER_PASS" | base64 | tr -d '\n')
-              printf '{"auths":{"%s":{"auth":"%s"}}}\n' "10.0.1.18:30083" "$AUTH" > /kaniko/.docker/config.json
-              /kaniko/executor --dockerfile=Dockerfile --context=. --cache=true --destination=10.0.1.18:30083/ci-sub-726208eefc/myapp:1.0 --insecure
+              printf '{"auths":{"%s":{"auth":"%s"}}}\n' "<harbor-registry>" "$AUTH" > /kaniko/.docker/config.json
+              /kaniko/executor --dockerfile=Dockerfile --context=. --cache=true --destination=<harbor-registry>/<harbor-project>/myapp:1.0
             '''
           }
         }
@@ -140,7 +140,7 @@ spec:
             body: """
         <p>Pipeline <b>${env.JOB_NAME}</b> build <b>#${env.BUILD_NUMBER}</b> on branch <b>${env.BRANCH_NAME ?: env.TARGET_BRANCH}</b> requires approval.</p>
         <p>Please review upstream build &amp; security results before proceeding.</p>
-        <p><a href="https://filing-festival-shriek.ngrok-free.dev/approvals/review?pipeline=pipe_93814438ae0345&branch=${env.BRANCH_NAME ?: env.TARGET_BRANCH ?: env.GIT_BRANCH ?: ''}&build=${env.BUILD_NUMBER}&stage=Approval&gate=approval">Review and Approve / Reject</a></p>
+        <p><a href="${env.BUILD_URL}input/">Review and Approve / Reject</a></p>
       """
           )
         }
@@ -157,7 +157,7 @@ spec:
 
   post {
     always {
-      echo "Completed java-pipeline on branch main (Config v3)"
+      echo "Completed java-pipeline on branch main (Config v4)"
     }
   }
 }
