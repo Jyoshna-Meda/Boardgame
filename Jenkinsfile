@@ -1,7 +1,7 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v19)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v1)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
-// Pipeline: approve (approve) | Mode: Multibranch | Branch: main
+// Pipeline: java-pipeline (java_pipeline) | Mode: SingleBranch | Branch: main
 // ============================================================================
 
 pipeline {
@@ -31,54 +31,36 @@ spec:
   options {
     timestamps()
     disableConcurrentBuilds()
-    timeout(time: 1500, unit: 'MINUTES')
+    timeout(time: 60, unit: 'MINUTES')
   }
 
   environment {
-    APP_ENV = "production"
-    PIPELINE_NAME = "approve"
-    PIPELINE_MODE = "Multibranch"
+    PIPELINE_NAME = "java-pipeline"
+    PIPELINE_MODE = "SingleBranch"
     TARGET_BRANCH = "main"
-    APP_LANGUAGE = "Java"
-    BUILD_TOOL = "Maven"
-    RUNTIME_VERSION = "21"
-    DEPLOY_ENV = "Production US-East"
-    DOCKER_IMAGE_TAG = "main-${BUILD_NUMBER}"
+    SONARQUBE_SERVER = "sonar-server"
+    SONAR_TOKEN = credentials('sonarqube-token')
   }
 
   stages {
-    // Branch Stage for "main"
-    stage('Approval') {
-      steps {
-        // Step: Manual Approval (ManualApproval)
-        catchError(buildResult: null, stageResult: 'UNSTABLE') {
-          emailext(
-            to: 'medajyoshna5@gmail.com',
-            subject: "Approval Required - Manual Release Sign-off - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-            mimeType: 'text/html',
-            body: """
-        <p>Pipeline <b>${env.JOB_NAME}</b> build <b>#${env.BUILD_NUMBER}</b> on branch <b>${env.BRANCH_NAME ?: env.TARGET_BRANCH}</b> requires approval.</p>
-        <p>Please review upstream build &amp; security results before proceeding.</p>
-        <p><a href="https://filing-festival-shriek.ngrok-free.dev/approvals/review?pipeline=pipe_a1dccf2bf40643&branch=${env.BRANCH_NAME ?: env.TARGET_BRANCH ?: env.GIT_BRANCH ?: ''}&build=${env.BUILD_NUMBER}&stage=Approval&gate=approval">Review and Approve / Reject</a></p>
-      """
-          )
-        }
-        timeout(time: 24, unit: 'HOURS') {
-          input(
-            message: 'Please review upstream build & security results before proceeding.',
-            ok: 'Approve',
-            submitter: 'ciuser'
-          )
-        }
-      }
-    }
-
     // Branch Stage for "main"
     stage('Build') {
       steps {
         // Step: Maven Build (MavenBuild)
         container('maven') {
-          sh 'mvn package'
+          sh 'mvn clean test package'
+        }
+      }
+    }
+
+    // Branch Stage for "main"
+    stage('Security') {
+      steps {
+        // Step: SonarQube Scan (SonarQubeScan)
+        container('maven') {
+          withSonarQubeEnv('sonar-server') {
+            sh 'mvn sonar:sonar -Dsonar.projectKey=java_pipeline -Dsonar.projectName="java-pipeline" -Dsonar.sources=src/main/java -Dsonar.tests=src/test/java -Dsonar.java.binaries=target/classes -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+          }
         }
       }
     }
@@ -86,7 +68,7 @@ spec:
 
   post {
     always {
-      echo "Completed approve on branch main (Config v19)"
+      echo "Completed java-pipeline on branch main (Config v1)"
     }
   }
 }
