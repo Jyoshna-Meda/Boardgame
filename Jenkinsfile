@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v2)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v3)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: java-pipeline (java_pipeline) | Mode: SingleBranch | Branch: main
 // ============================================================================
@@ -24,6 +24,14 @@ spec:
         - -c
         - "sleep 8640000"
       tty: true
+    - name: kaniko
+      image: gcr.io/kaniko-project/executor:debug
+      workingDir: /home/jenkins/agent
+      command:
+        - /busybox/sh
+        - -c
+        - "mkdir -p /bin && ln -sf /busybox/* /bin/ && while true; do /busybox/sleep 3600; done"
+      tty: true
 '''
     }
   }
@@ -35,6 +43,8 @@ spec:
   }
 
   environment {
+    IMAGE_NAME = "myapp"
+    IMAGE_TAG = "1.0"
     PIPELINE_NAME = "java-pipeline"
     PIPELINE_MODE = "SingleBranch"
     TARGET_BRANCH = "main"
@@ -64,11 +74,21 @@ spec:
         }
       }
     }
+
+    // Branch Stage for "main"
+    stage('Containerization') {
+      steps {
+        // Step: Docker Build & Tag (DockerBuildAndTag)
+        container('kaniko') {
+          sh '/kaniko/executor --dockerfile=Dockerfile --context=. --destination=myapp:1.0 --no-push'
+        }
+      }
+    }
   }
 
   post {
     always {
-      echo "Completed java-pipeline on branch main (Config v2)"
+      echo "Completed java-pipeline on branch main (Config v3)"
     }
   }
 }
