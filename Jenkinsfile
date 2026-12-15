@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v2)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v3)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: java-pipeline (java_pipeline) | Mode: SingleBranch | Branch: main
 // ============================================================================
@@ -117,7 +117,7 @@ spec:
     }
 
     // Branch Stage for "main"
-    stage('Security') {
+    stage('Security-imagescan') {
       steps {
         // Step: Trivy Image Scan (TrivyImageScan)
         container('trivy') {
@@ -157,7 +157,7 @@ spec:
 
   post {
     always {
-      echo "Completed java-pipeline on branch main (Config v2)"
+      echo "Completed java-pipeline on branch main (Config v3)"
     }
   }
 }
